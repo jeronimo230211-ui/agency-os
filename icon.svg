@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <rect width="192" height="192" rx="32" fill="#0f172a"/>
+  <rect x="16" y="16" width="160" height="160" rx="24" fill="#1e293b"/>
+  <text x="96" y="78" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif"
+        font-weight="900" font-size="36" fill="#818cf8" letter-spacing="2">AGENCY</text>
+  <text x="96" y="128" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif"
+        font-weight="900" font-size="52" fill="#f1f5f9" letter-spacing="-1">OS</text>
+  <circle cx="40" cy="152" r="8" fill="#22c55e"/>
+  <circle cx="96" cy="152" r="8" fill="#60a5fa"/>
+  <circle cx="152" cy="152" r="8" fill="#f59e0b"/>
+</svg>

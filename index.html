@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+  <!-- PWA & mobile -->
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Agency OS">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/icon.svg">
+
+  <title>Agency OS</title>
+
+  <style>
+    /* ─── TOKENS ──────────────────────────────────────────────────────────── */
+    :root {
+      --bg:        #0f172a;
+      --surface:   #1e293b;
+      --surface-2: #263349;
+      --border:    #334155;
+      --text:      #f1f5f9;
+      --text-2:    #94a3b8;
+      --text-3:    #64748b;
+      --green:     #22c55e;
+      --blue:      #60a5fa;
+      --amber:     #f59e0b;
+      --slate:     #94a3b8;
+      --accent:    #818cf8;
+      --red:       #f87171;
+      --r:         12px;
+      --gap:       16px;
+      --safe-top:  env(safe-area-inset-top, 0px);
+      --safe-bot:  env(safe-area-inset-bottom, 0px);
+    }
+
+    /* ─── RESET ───────────────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { -webkit-text-size-adjust: 100%; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.5;
+      min-height: 100dvh;
+      overscroll-behavior: none;
+    }
+
+    /* ─── LOGIN ───────────────────────────────────────────────────────────── */
+    #login-screen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: var(--gap);
+      padding-top: calc(var(--safe-top) + var(--gap));
+    }
+
+    .login-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 40px 32px;
+      width: 100%;
+      max-width: 380px;
+      text-align: center;
+    }
+
+    .login-logo {
+      width: 72px;
+      height: 72px;
+      background: var(--surface-2);
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 24px;
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--accent);
+      letter-spacing: -1px;
+      border: 1px solid var(--border);
+    }
+
+    .login-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 6px;
+      letter-spacing: -0.5px;
+    }
+
+    .login-subtitle {
+      font-size: 14px;
+      color: var(--text-3);
+      margin-bottom: 32px;
+    }
+
+    .login-input {
+      width: 100%;
+      padding: 14px 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 16px;
+      margin-bottom: 12px;
+      outline: none;
+      transition: border-color 0.2s;
+      -webkit-appearance: none;
+    }
+
+    .login-input:focus {
+      border-color: var(--accent);
+    }
+
+    .login-input::placeholder {
+      color: var(--text-3);
+    }
+
+    .btn-login {
+      width: 100%;
+      padding: 14px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 48px;
+      transition: opacity 0.2s, transform 0.1s;
+      letter-spacing: 0.2px;
+    }
+
+    .btn-login:hover   { opacity: 0.9; }
+    .btn-login:active  { transform: scale(0.98); }
+
+    .login-error {
+      margin-top: 12px;
+      font-size: 14px;
+      color: var(--red);
+      display: none;
+    }
+
+    /* ─── APP SHELL ───────────────────────────────────────────────────────── */
+    #app {
+      display: none;
+      padding-bottom: calc(var(--safe-bot) + 16px);
+    }
+
+    #app.visible { display: block; }
+
+    /* ─── HEADER ─────────────────────────────────────────────────────────── */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(var(--safe-top) + 12px) var(--gap) 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-logo {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--accent);
+      letter-spacing: -0.5px;
+      flex-shrink: 0;
+    }
+
+    .header-logo span { color: var(--text-2); font-weight: 400; }
+
+    .header-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .refresh-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      flex-shrink: 0;
+      transition: background 0.3s;
+    }
+
+    .refresh-dot.loading { background: var(--amber); animation: pulse-dot 1s infinite; }
+    .refresh-dot.error   { background: var(--red); }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.3; }
+    }
+
+    .refresh-label {
+      font-size: 12px;
+      color: var(--text-3);
+      white-space: nowrap;
+    }
+
+    /* ─── MAIN ────────────────────────────────────────────────────────────── */
+    main {
+      padding: var(--gap);
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    /* ─── SECTION TITLES ─────────────────────────────────────────────────── */
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.3px;
+    }
+
+    .section-badge {
+      background: var(--amber);
+      color: #0f172a;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 99px;
+      min-width: 24px;
+      text-align: center;
+    }
+
+    .section-count {
+      font-size: 13px;
+      color: var(--text-3);
+      margin-left: auto;
+    }
+
+    /* ─── AGENT CARDS ─────────────────────────────────────────────────────── */
+    .agents-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--gap);
+    }
+
+    @media (min-width: 600px) {
+      .agents-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 1024px) {
+      .agents-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .agent-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.2s;
+    }
+
+    .agent-card:hover { border-color: var(--text-3); }
+
+    .agent-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .agent-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: #0f172a;
+      flex-shrink: 0;
+      letter-spacing: 0.5px;
+    }
+
+    .agent-name-wrap { flex: 1; min-width: 0; }
+
+    .agent-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .agent-role {
+      font-size: 12px;
+      color: var(--text-3);
+      margin-top: 2px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .status-dot-small {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .status-dot-small.pulse {
+      animation: ring-pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes ring-pulse {
+      0%, 100% { box-shadow: 0 0 0 0 currentColor; opacity: 1; }
+      50%       { box-shadow: 0 0 0 4px transparent; opacity: 0.7; }
+    }
+
+    .agent-task {
+      font-size: 14px;
+      color: var(--text-2);
+      line-height: 1.4;
+    }
+
+    .agent-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .agent-project {
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 500;
+      background: rgba(129, 140, 248, 0.1);
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 55%;
+    }
+
+    .agent-time {
+      font-size: 12px;
+      color: var(--text-3);
+      white-space: nowrap;
+    }
+
+    /* ─── ACTIVITY FEED ───────────────────────────────────────────────────── */
+    .activity-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      overflow: hidden;
+    }
+
+    .activity-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+
+    .activity-item:last-child { border-bottom: none; }
+    .activity-item:hover { background: var(--surface-2); }
+
+    .activity-time {
+      font-size: 12px;
+      color: var(--text-3);
+      white-space: nowrap;
+      padding-top: 1px;
+      min-width: 40px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .activity-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 800;
+      color: #0f172a;
+      flex-shrink: 0;
+    }
+
+    .activity-content { flex: 1; min-width: 0; }
+
+    .activity-agent {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .activity-desc {
+      font-size: 14px;
+      color: var(--text-2);
+      margin-top: 1px;
+      line-height: 1.4;
+    }
+
+    .activity-project {
+      display: inline-block;
+      font-size: 11px;
+      color: var(--accent);
+      background: rgba(129, 140, 248, 0.1);
+      padding: 2px 7px;
+      border-radius: 5px;
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    /* ─── APPROVALS ───────────────────────────────────────────────────────── */
+    .approvals-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap);
+    }
+
+    .approval-card {
+      background: var(--surface);
+      border: 1px solid var(--amber);
+      border-left: 4px solid var(--amber);
+      border-radius: var(--r);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: opacity 0.3s, transform 0.3s;
+    }
+
+    .approval-card.removing {
+      opacity: 0;
+      transform: translateX(20px);
+      pointer-events: none;
+    }
+
+    .approval-desc {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    .approval-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .approval-agent-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 800;
+      color: #0f172a;
+      flex-shrink: 0;
+    }
+
+    .approval-agent-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-2);
+    }
+
+    .approval-project {
+      font-size: 12px;
+      color: var(--accent);
+      background: rgba(129, 140, 248, 0.1);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 500;
+    }
+
+    .approval-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .approval-waiting {
+      font-size: 13px;
+      color: var(--amber);
+      font-weight: 500;
+    }
+
+    .btn-approve {
+      padding: 10px 24px;
+      background: var(--green);
+      color: #0f172a;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      min-height: 44px;
+      transition: opacity 0.2s, transform 0.1s;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .btn-approve:hover   { opacity: 0.85; }
+    .btn-approve:active  { transform: scale(0.97); }
+    .btn-approve:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* ─── EMPTY STATES ────────────────────────────────────────────────────── */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-3);
+      font-size: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+    }
+
+    .empty-state .empty-icon {
+      font-size: 32px;
+      margin-bottom: 8px;
+    }
+
+    /* ─── TOAST ───────────────────────────────────────────────────────────── */
+    #toast {
+      position: fixed;
+      bottom: calc(var(--safe-bot) + 20px);
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 20px;
+      border-radius: 99px;
+      font-size: 14px;
+      font-weight: 600;
+      z-index: 2000;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      white-space: nowrap;
+      pointer-events: none;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+
+    #toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    #toast.toast-ok  { border-color: var(--green); color: var(--green); }
+    #toast.toast-err { border-color: var(--red);   color: var(--red); }
+
+    /* ─── LOADING SKELETON ────────────────────────────────────────────────── */
+    .skeleton {
+      background: linear-gradient(90deg, var(--surface) 25%, var(--surface-2) 50%, var(--surface) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 6px;
+    }
+
+    @keyframes shimmer {
+      0%   { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* ─── SCROLLBAR ───────────────────────────────────────────────────────── */
+    ::-webkit-scrollbar       { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  </style>
+</head>
+
+<body>
+
+  <!-- ─── LOGIN ─────────────────────────────────────────────────────────── -->
+  <div id="login-screen">
+    <div class="login-card">
+      <div class="login-logo">AOS</div>
+      <div class="login-title">Agency OS</div>
+      <div class="login-subtitle">Panel de control del equipo de agentes</div>
+
+      <input
+        type="password"
+        id="password-input"
+        class="login-input"
+        placeholder="Contraseña"
+        autocomplete="current-password"
+        inputmode="text"
+      >
+      <button class="btn-login" onclick="login()">Entrar</button>
+      <div class="login-error" id="login-error">Contraseña incorrecta</div>
+    </div>
+  </div>
+
+  <!-- ─── APP ───────────────────────────────────────────────────────────── -->
+  <div id="app">
+
+    <header>
+      <div class="header-logo">Agency<span>OS</span></div>
+      <div class="header-right">
+        <div class="refresh-dot" id="refresh-dot"></div>
+        <div class="refresh-label" id="refresh-label">Cargando...</div>
+      </div>
+    </header>
+
+    <main>
+
+      <!-- SECCIÓN 1: Agentes en tiempo real -->
+      <section id="section-agents">
+        <div class="section-header">
+          <div class="section-title">Agentes en Tiempo Real</div>
+          <div class="section-count" id="agents-count"></div>
+        </div>
+        <div class="agents-grid" id="agents-grid">
+          <!-- skeleton inicial -->
+          <div class="agent-card">
+            <div class="agent-top">
+              <div class="skeleton" style="width:44px;height:44px;border-radius:10px;flex-shrink:0"></div>
+              <div style="flex:1;display:flex;flex-direction:column;gap:6px">
+                <div class="skeleton" style="height:16px;width:60%"></div>
+                <div class="skeleton" style="height:12px;width:80%"></div>
+              </div>
+            </div>
+            <div class="skeleton" style="height:14px;width:90%"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 2: Feed de actividad -->
+      <section id="section-activity">
+        <div class="section-header">
+          <div class="section-title">Feed de Actividad</div>
+          <div class="section-count" id="activity-count"></div>
+        </div>
+        <div id="activity-list">
+          <div class="skeleton" style="height:56px;border-radius:var(--r);margin-bottom:2px"></div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 3: Esperan aprobación -->
+      <section id="section-approvals">
+        <div class="section-header">
+          <div class="section-title">Esperan mi Aprobación</div>
+          <div class="section-badge" id="approvals-badge" style="display:none">0</div>
+        </div>
+        <div class="approvals-list" id="approvals-list">
+          <div class="skeleton" style="height:100px;border-radius:var(--r)"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ─── TOAST ─────────────────────────────────────────────────────────── -->
+  <div id="toast"></div>
+
+  <script>
+    // ═══════════════════════════════════════════════════════════════════════
+    // CONFIGURACIÓN — reemplaza la URL después de publicar en Apps Script
+    // ═══════════════════════════════════════════════════════════════════════
+    const CONFIG = {
+      scriptUrl: 'https://script.google.com/macros/s/AKfycbwGKdqxE6X6YS8gnXK4LrYzrDuPn7nO5N8qbf5ckMSkqqw5aE9xdMIeLRQxgXGG5lBb/exec',
+      password:  'agencia2026',
+      refreshMs: 30000,   // 30 segundos
+    };
+
+    // ─── DATOS POR AGENTE ──────────────────────────────────────────────────
+    const AGENT_COLORS = {
+      'orchestrator':  '#818cf8',
+      'developer':     '#34d399',
+      'designer':      '#f472b6',
+      'qa':            '#fbbf24',
+      'data-analyst':  '#60a5fa',
+      'sales':         '#a78bfa',
+      'marketing':     '#fb923c',
+      'project-manager':'#4ade80',
+      'devops':        '#38bdf8',
+      'agency-ceo':    '#f87171',
+    };
+
+    const AGENT_INITIALS = {
+      'orchestrator':  'OC',
+      'developer':     'DV',
+      'designer':      'DS',
+      'qa':            'QA',
+      'data-analyst':  'DA',
+      'sales':         'SA',
+      'marketing':     'MK',
+      'project-manager':'PM',
+      'devops':        'DO',
+      'agency-ceo':    'CE',
+    };
+
+    const STATUS_CONFIG = {
+      trabajando:           { color: '#22c55e', bg: 'rgba(34,197,94,0.12)',  label: 'Trabajando',          pulse: true  },
+      disponible:           { color: '#60a5fa', bg: 'rgba(96,165,250,0.12)', label: 'Disponible',          pulse: false },
+      esperando_aprobacion: { color: '#f59e0b', bg: 'rgba(245,158,11,0.12)', label: 'Esp. aprobación',     pulse: true  },
+      listo:                { color: '#94a3b8', bg: 'rgba(148,163,184,0.10)',label: 'Listo',               pulse: false },
+    };
+
+    // ─── ESTADO ────────────────────────────────────────────────────────────
+    let refreshTimer   = null;
+    let countdownTimer = null;
+    let countdown      = 30;
+
+    // ─── AUTH ──────────────────────────────────────────────────────────────
+    function login() {
+      const pw = document.getElementById('password-input').value;
+      const err = document.getElementById('login-error');
+
+      if (pw === CONFIG.password) {
+        err.style.display = 'none';
+        sessionStorage.setItem('aos_auth', '1');
+        document.getElementById('login-screen').style.display = 'none';
+        document.getElementById('app').classList.add('visible');
+        fetchDashboard();
+        startRefresh();
+      } else {
+        err.style.display = 'block';
+        document.getElementById('password-input').focus();
+        document.getElementById('password-input').select();
+      }
+    }
+
+    // Allow Enter key on password field
+    document.getElementById('password-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter') login();
+    });
+
+    // Auto-restore session
+    if (sessionStorage.getItem('aos_auth') === '1') {
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('app').classList.add('visible');
+      fetchDashboard();
+      startRefresh();
+    }
+
+    // ─── FETCH ─────────────────────────────────────────────────────────────
+    async function fetchDashboard() {
+      setDot('loading');
+      setLabel('Actualizando...');
+
+      // Guard: URL not configured yet
+      if (CONFIG.scriptUrl.startsWith('REEMPLAZA')) {
+        setTimeout(() => loadMockData(), 600);
+        return;
+      }
+
+      try {
+        const url = `${CONFIG.scriptUrl}?action=dashboard&pw=${CONFIG.password}`;
+        const res  = await fetch(url);
+        const body = await res.json();
+
+        if (body.ok) {
+          render(body.data);
+          setDot('ok');
+          setLabel('Actualizado ' + formatTime(body.data.last_updated));
+        } else {
+          setDot('error');
+          setLabel('Error API');
+        }
+      } catch (err) {
+        console.error(err);
+        setDot('error');
+        setLabel('Sin conexión');
+      }
+    }
+
+    // ─── RENDER ────────────────────────────────────────────────────────────
+    function render(data) {
+      renderAgentes(data.agentes   || []);
+      renderActividad(data.actividad  || []);
+      renderAprobaciones(data.aprobaciones || []);
+    }
+
+    // ── Sección 1: Agentes ─────────────────────────────────────────────────
+    function renderAgentes(agentes) {
+      const grid  = document.getElementById('agents-grid');
+      const count = document.getElementById('agents-count');
+
+      if (!agentes.length) {
+        grid.innerHTML = emptyState('Sin agentes disponibles');
+        return;
+      }
+
+      count.textContent = agentes.length + ' agentes';
+      grid.innerHTML = agentes.map(agentCard).join('');
+    }
+
+    function agentCard(a) {
+      const color   = agentColor(a.id);
+      const initials = agentInitials(a.id, a.nombre);
+      const sc       = STATUS_CONFIG[a.estado] || STATUS_CONFIG.disponible;
+
+      return `
+        <div class="agent-card">
+          <div class="agent-top">
+            <div class="agent-avatar" style="background:${color}">${initials}</div>
+            <div class="agent-name-wrap">
+              <div class="agent-name">${esc(a.nombre)}</div>
+              <div class="agent-role">${esc(a.rol)}</div>
+            </div>
+            <div class="status-pill" style="background:${sc.bg};color:${sc.color}">
+              <div class="status-dot-small ${sc.pulse ? 'pulse' : ''}"
+                   style="background:${sc.color};box-shadow:0 0 0 0 ${sc.color}"></div>
+              ${esc(sc.label)}
+            </div>
+          </div>
+          <div class="agent-task">${esc(a.tarea_actual || '—')}</div>
+          <div class="agent-footer">
+            <div class="agent-project">${esc(a.proyecto || '—')}</div>
+            <div class="agent-time">${timeAgo(a.estado_desde)}</div>
+          </div>
+        </div>`;
+    }
+
+    // ── Sección 2: Actividad ────────────────────────────────────────────────
+    function renderActividad(actividad) {
+      const wrap  = document.getElementById('activity-list');
+      const count = document.getElementById('activity-count');
+
+      if (!actividad.length) {
+        wrap.innerHTML = emptyState('Sin actividad reciente');
+        return;
+      }
+
+      count.textContent = actividad.length + ' entradas';
+      wrap.innerHTML = `
+        <div class="activity-list">
+          ${actividad.map(activityItem).join('')}
+        </div>`;
+    }
+
+    function activityItem(e) {
+      const color    = agentColor(e.agente_id);
+      const initials = agentInitials(e.agente_id, e.agente_nombre);
+
+      return `
+        <div class="activity-item">
+          <div class="activity-time">${formatTime(e.timestamp)}</div>
+          <div class="activity-avatar" style="background:${color}">${initials}</div>
+          <div class="activity-content">
+            <div class="activity-agent">${esc(e.agente_nombre)}</div>
+            <div class="activity-desc">${esc(e.descripcion)}</div>
+            <div class="activity-project">${esc(e.proyecto)}</div>
+          </div>
+        </div>`;
+    }
+
+    // ── Sección 3: Aprobaciones ─────────────────────────────────────────────
+    function renderAprobaciones(aprobaciones) {
+      const list   = document.getElementById('approvals-list');
+      const badge  = document.getElementById('approvals-badge');
+
+      if (!aprobaciones.length) {
+        badge.style.display = 'none';
+        list.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">✓</div>
+            Todo al día, no hay aprobaciones pendientes
+          </div>`;
+        return;
+      }
+
+      badge.style.display = 'inline';
+      badge.textContent   = aprobaciones.length;
+      list.innerHTML = aprobaciones.map(approvalCard).join('');
+    }
+
+    function approvalCard(a) {
+      const color    = agentColor(a.agente_id);
+      const initials = agentInitials(a.agente_id, a.agente_nombre);
+
+      return `
+        <div class="approval-card" id="apr-${esc(a.id)}">
+          <div class="approval-desc">${esc(a.descripcion)}</div>
+          <div class="approval-meta">
+            <div class="approval-agent-avatar" style="background:${color}">${initials}</div>
+            <div class="approval-agent-name">${esc(a.agente_nombre)}</div>
+            <div class="approval-project">${esc(a.proyecto)}</div>
+          </div>
+          <div class="approval-footer">
+            <div class="approval-waiting">Esperando ${timeAgo(a.timestamp_creacion)}</div>
+            <button
+              class="btn-approve"
+              id="btn-${esc(a.id)}"
+              onclick="approve('${esc(a.id)}')"
+            >Aprobar</button>
+          </div>
+        </div>`;
+    }
+
+    // ─── APPROVE ───────────────────────────────────────────────────────────
+    async function approve(id) {
+      const btn  = document.getElementById('btn-' + id);
+      const card = document.getElementById('apr-' + id);
+      if (!btn || btn.disabled) return;
+
+      btn.disabled    = true;
+      btn.textContent = 'Aprobando...';
+
+      // Guard: URL not configured
+      if (CONFIG.scriptUrl.startsWith('REEMPLAZA')) {
+        card.classList.add('removing');
+        setTimeout(() => { card.remove(); updateApprovalBadge(); }, 300);
+        showToast('Aprobado (modo demo)', 'ok');
+        return;
+      }
+
+      try {
+        const url  = `${CONFIG.scriptUrl}?action=approve&id=${encodeURIComponent(id)}&pw=${CONFIG.password}`;
+        const res  = await fetch(url);
+        const body = await res.json();
+
+        if (body.ok) {
+          card.classList.add('removing');
+          setTimeout(() => { card.remove(); updateApprovalBadge(); fetchDashboard(); }, 350);
+          showToast('Tarea aprobada correctamente', 'ok');
+        } else {
+          btn.disabled    = false;
+          btn.textContent = 'Aprobar';
+          showToast('Error: ' + (body.error || 'Intenta de nuevo'), 'err');
+        }
+      } catch {
+        btn.disabled    = false;
+        btn.textContent = 'Aprobar';
+        showToast('Sin conexión', 'err');
+      }
+    }
+
+    function updateApprovalBadge() {
+      const badge = document.getElementById('approvals-badge');
+      const cards = document.querySelectorAll('.approval-card:not(.removing)');
+      if (cards.length === 0) {
+        badge.style.display = 'none';
+        document.getElementById('approvals-list').innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">✓</div>
+            Todo al día, no hay aprobaciones pendientes
+          </div>`;
+      } else {
+        badge.textContent = cards.length;
+      }
+    }
+
+    // ─── AUTO REFRESH ──────────────────────────────────────────────────────
+    function startRefresh() {
+      countdown = CONFIG.refreshMs / 1000;
+
+      clearInterval(refreshTimer);
+      clearInterval(countdownTimer);
+
+      refreshTimer = setInterval(() => {
+        fetchDashboard();
+        countdown = CONFIG.refreshMs / 1000;
+      }, CONFIG.refreshMs);
+
+      countdownTimer = setInterval(() => {
+        countdown = Math.max(0, countdown - 1);
+        const dot = document.getElementById('refresh-dot');
+        if (!dot.classList.contains('loading') && !dot.classList.contains('error')) {
+          setLabel('Actualiza en ' + countdown + 's');
+        }
+      }, 1000);
+    }
+
+    // ─── UI HELPERS ────────────────────────────────────────────────────────
+    function setDot(state) {
+      const dot = document.getElementById('refresh-dot');
+      dot.className = 'refresh-dot' + (state !== 'ok' ? ' ' + state : '');
+    }
+
+    function setLabel(text) {
+      document.getElementById('refresh-label').textContent = text;
+    }
+
+    function showToast(msg, type) {
+      const t = document.getElementById('toast');
+      t.textContent  = msg;
+      t.className    = 'toast-' + type;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    function emptyState(msg) {
+      return `<div class="empty-state">${msg}</div>`;
+    }
+
+    // ─── FORMAT HELPERS ────────────────────────────────────────────────────
+    function timeAgo(iso) {
+      if (!iso) return '—';
+      const diff = Date.now() - new Date(iso).getTime();
+      const mins = Math.floor(diff / 60000);
+      const hrs  = Math.floor(diff / 3600000);
+      const days = Math.floor(diff / 86400000);
+      if (mins < 1)  return 'hace un momento';
+      if (mins < 60) return `hace ${mins} min`;
+      if (hrs  < 24) return `hace ${hrs} h`;
+      return `hace ${days} d`;
+    }
+
+    function formatTime(iso) {
+      if (!iso) return '--:--';
+      return new Date(iso).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function agentColor(id) {
+      return AGENT_COLORS[id] || '#818cf8';
+    }
+
+    function agentInitials(id, nombre) {
+      return AGENT_INITIALS[id] || (nombre || '??').substring(0, 2).toUpperCase();
+    }
+
+    function esc(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // ─── MOCK DATA (solo mientras no hay Apps Script configurado) ──────────
+    function loadMockData() {
+      const now = new Date().toISOString();
+      const ago = (m) => new Date(Date.now() - m * 60000).toISOString();
+
+      render({
+        last_updated: now,
+        agentes: [
+          { id:'orchestrator',  nombre:'Orchestrator',   rol:'Coordina todos los agentes',           tarea_actual:'Revisando blueprint del cliente Davinchi', estado:'trabajando',          estado_desde:ago(15),  proyecto:'Cliente Davinchi' },
+          { id:'developer',     nombre:'Developer',      rol:'Desarrolla y mantiene código',          tarea_actual:'Construyendo módulo de autenticación',     estado:'trabajando',          estado_desde:ago(45),  proyecto:'Agency OS' },
+          { id:'designer',      nombre:'Designer',       rol:'Diseña interfaces y experiencias',      tarea_actual:'Esperando feedback del cliente',           estado:'disponible',          estado_desde:ago(120), proyecto:'Cliente Davinchi' },
+          { id:'qa',            nombre:'QA',             rol:'Asegura calidad del software',          tarea_actual:'Revisando pull request #47',               estado:'trabajando',          estado_desde:ago(8),   proyecto:'Agency OS' },
+          { id:'data-analyst',  nombre:'Data Analyst',   rol:'Analiza datos y métricas',             tarea_actual:'Generando reporte mensual de conversiones',estado:'trabajando',          estado_desde:ago(30),  proyecto:'Métricas Internas' },
+          { id:'sales',         nombre:'Sales',          rol:'Gestiona ventas y prospectos',          tarea_actual:'Preparando propuesta para nuevo cliente',  estado:'esperando_aprobacion',estado_desde:ago(60),  proyecto:'Prospecto TechCorp' },
+          { id:'marketing',     nombre:'Marketing',      rol:'Crea y ejecuta campañas',              tarea_actual:'Redactando newsletter semanal',            estado:'listo',               estado_desde:ago(5),   proyecto:'Marketing Interno' },
+          { id:'project-manager',nombre:'Project Manager',rol:'Gestiona proyectos y timelines',      tarea_actual:'Actualizando roadmap Q2 2026',            estado:'trabajando',          estado_desde:ago(20),  proyecto:'Planificación' },
+          { id:'devops',        nombre:'DevOps',         rol:'Gestiona infraestructura y deploys',    tarea_actual:'Configurando pipeline CI/CD',              estado:'esperando_aprobacion',estado_desde:ago(90),  proyecto:'Agency OS' },
+          { id:'agency-ceo',    nombre:'Agency CEO',     rol:'Lidera la agencia y visión estratégica',tarea_actual:'Revisando métricas de crecimiento',       estado:'disponible',          estado_desde:ago(180), proyecto:'Estrategia' },
+        ],
+        actividad: [
+          { timestamp:ago(5),   agente_id:'developer',     agente_nombre:'Developer',     descripcion:'Commit: "Fix login validation edge case"',         proyecto:'Agency OS' },
+          { timestamp:ago(8),   agente_id:'marketing',     agente_nombre:'Marketing',     descripcion:'Completó redacción del newsletter semanal',        proyecto:'Marketing Interno' },
+          { timestamp:ago(10),  agente_id:'qa',            agente_nombre:'QA',            descripcion:'Abrió revisión del pull request #47',              proyecto:'Agency OS' },
+          { timestamp:ago(15),  agente_id:'orchestrator',  agente_nombre:'Orchestrator',  descripcion:'Inició revisión de entregables del cliente',       proyecto:'Cliente Davinchi' },
+          { timestamp:ago(20),  agente_id:'project-manager',agente_nombre:'Project Manager',descripcion:'Creó milestone: "MVP Agency OS — Abril 2026"', proyecto:'Agency OS' },
+          { timestamp:ago(25),  agente_id:'orchestrator',  agente_nombre:'Orchestrator',  descripcion:'Revisó avance del blueprint de Cliente Davinchi',  proyecto:'Cliente Davinchi' },
+          { timestamp:ago(30),  agente_id:'data-analyst',  agente_nombre:'Data Analyst',  descripcion:'Comenzó análisis de conversiones de marzo 2026',  proyecto:'Métricas Internas' },
+          { timestamp:ago(35),  agente_id:'marketing',     agente_nombre:'Marketing',     descripcion:'Programó 5 posts para redes sociales esta semana', proyecto:'Marketing Interno' },
+          { timestamp:ago(40),  agente_id:'project-manager',agente_nombre:'Project Manager',descripcion:'Actualizó fechas del roadmap Q2 2026',          proyecto:'Planificación' },
+          { timestamp:ago(45),  agente_id:'developer',     agente_nombre:'Developer',     descripcion:'Inició desarrollo del módulo de autenticación',    proyecto:'Agency OS' },
+          { timestamp:ago(50),  agente_id:'qa',            agente_nombre:'QA',            descripcion:'Reportó 3 bugs críticos en módulo de pagos',       proyecto:'Agency OS' },
+          { timestamp:ago(60),  agente_id:'sales',         agente_nombre:'Sales',         descripcion:'Solicitó aprobación de propuesta para TechCorp',   proyecto:'Prospecto TechCorp' },
+          { timestamp:ago(70),  agente_id:'orchestrator',  agente_nombre:'Orchestrator',  descripcion:'Asignó tareas del sprint semanal a todos los agentes',proyecto:'Planificación' },
+          { timestamp:ago(80),  agente_id:'data-analyst',  agente_nombre:'Data Analyst',  descripcion:'Publicó dashboard de métricas en Looker Studio',   proyecto:'Métricas Internas' },
+          { timestamp:ago(90),  agente_id:'devops',        agente_nombre:'DevOps',        descripcion:'Solicitó aprobación para deploy a producción',      proyecto:'Agency OS' },
+          { timestamp:ago(100), agente_id:'devops',        agente_nombre:'DevOps',        descripcion:'Creó pipeline CI/CD en GitHub Actions',             proyecto:'Agency OS' },
+          { timestamp:ago(120), agente_id:'designer',      agente_nombre:'Designer',      descripcion:'Entregó wireframes del dashboard al cliente',       proyecto:'Cliente Davinchi' },
+          { timestamp:ago(130), agente_id:'developer',     agente_nombre:'Developer',     descripcion:'Commit: "Add user authentication module"',          proyecto:'Agency OS' },
+          { timestamp:ago(150), agente_id:'sales',         agente_nombre:'Sales',         descripcion:'Creó propuesta comercial de $4,500 USD para TechCorp',proyecto:'Prospecto TechCorp' },
+          { timestamp:ago(180), agente_id:'agency-ceo',    agente_nombre:'Agency CEO',    descripcion:'Revisó métricas de crecimiento Q1 2026',            proyecto:'Estrategia' },
+        ],
+        aprobaciones: [
+          { id:'apr-001', descripcion:'Desplegar Agency OS v1.0 a producción en Vercel',      agente_id:'devops',    agente_nombre:'DevOps',    proyecto:'Agency OS',          timestamp_creacion:ago(90), estado:'pendiente' },
+          { id:'apr-002', descripcion:'Enviar propuesta comercial de $4,500 USD a TechCorp',  agente_id:'sales',     agente_nombre:'Sales',     proyecto:'Prospecto TechCorp', timestamp_creacion:ago(60), estado:'pendiente' },
+          { id:'apr-003', descripcion:'Publicar campaña Google Ads con presupuesto $500 USD', agente_id:'marketing', agente_nombre:'Marketing', proyecto:'Marketing Interno',  timestamp_creacion:ago(25), estado:'pendiente' },
+        ]
+      });
+
+      setDot('ok');
+      setLabel('Demo — configura Apps Script');
+    }
+
+    // ─── SERVICE WORKER ─────────────────────────────────────────────────────
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
